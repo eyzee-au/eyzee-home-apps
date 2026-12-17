@@ -1,3 +1,7 @@
+# Pi Beta app .2
+
+Fix gateway selection to accept slots 1–8, matching discovery and coordinator setup. Core signed release remains .pi.1; existing activation, app data and Core installation are retained.
+
 # 0.1.0-beta.16-mg24-lab.13-pi.1 — separate Pi Beta test
 
 - Separate eyzee_setup_beta app; existing eyzee_setup is unchanged.
