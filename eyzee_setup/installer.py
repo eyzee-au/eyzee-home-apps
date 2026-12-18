@@ -11,7 +11,7 @@ from subscription import SubscriptionError, MUTABLE_UI_PATHS
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import TaggedScalar
 
-VERSION = '0.1.0-beta.16'
+VERSION = '0.1.0-beta.16.1'
 MUTABLE_STATE_PATHS = frozenset({'eyzee/generated_smart_behaviours.yaml','eyzee/templates/fans.yaml'})
 Z2M_SLUG = '45df7312_zigbee2mqtt'  # Existing proven MG24 service expects this official repository.
 REPOSITORIES = ['https://github.com/zigbee2mqtt/hassio-zigbee2mqtt', 'https://github.com/hassio-addons/repository']
