@@ -6,11 +6,12 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 import yaml
 import edition
+import release_policy
 from subscription import SubscriptionError, MUTABLE_UI_PATHS
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import TaggedScalar
 
-VERSION = '0.1.0-beta.15'
+VERSION = '0.1.0-beta.16'
 MUTABLE_STATE_PATHS = frozenset({'eyzee/generated_smart_behaviours.yaml','eyzee/templates/fans.yaml'})
 Z2M_SLUG = '45df7312_zigbee2mqtt'  # Existing proven MG24 service expects this official repository.
 REPOSITORIES = ['https://github.com/zigbee2mqtt/hassio-zigbee2mqtt', 'https://github.com/hassio-addons/repository']
@@ -287,7 +288,23 @@ class Installer:
         self.state['files'][relative]=sha(b);self.save()
     def payload_text(self,relative):
         """Read a payload text file rendered for the activated edition."""
-        return edition.render((self.payload/relative).read_text(encoding='utf-8'),self.edition)
+        return self.render_release(relative,(self.payload/relative).read_text(encoding='utf-8'),self.edition)
+    def check_release_compatibility(self,manifest):
+        try:
+            release_policy.require_release(manifest,self.subscription.state.get('entitlement',{}))
+        except ValueError as error:
+            raise SetupError(str(error)) from None
+    def prepare_setup_ingress(self):
+        try:
+            ingress=release_policy.ingress_from_info(self.api.call('/addons/self/info'))
+        except ValueError as error:
+            raise SetupError(str(error)) from None
+        self.state['setup_ingress']=ingress;self.save()
+    def render_release(self,relative,data,plan):
+        try:
+            return release_policy.render_ingress(relative,edition.render(data,plan),self.state.get('setup_ingress'))
+        except ValueError as error:
+            raise SetupError(str(error)) from None
     def write_payload(self,relative,data):
         """Write one config payload file using the edition rendering rules."""
         # Generated homeowner state is never overwritten. On a fresh
@@ -298,7 +315,7 @@ class Installer:
         preserve=generated_state or relative in MUTABLE_UI_PATHS
         if preserve and (self.config/relative).exists():return
         if relative=='eyzee/state/rooms.yaml' or not generated_state:
-            data=edition.render(data,self.edition)
+            data=self.render_release(relative,data,self.edition)
         self.write_owned(relative,data,replace=True)
     def config_plan(self):
         self.pending_packages={};self.theme_target=None
@@ -416,6 +433,8 @@ class Installer:
             # signature verification. The public Setup container has no payload.
             self.stage('checking_access','Checking your EyZEE updates and support access.')
             manifest=self.subscription.release()
+            self.check_release_compatibility(manifest)
+            self.prepare_setup_ingress()
             # release() refreshes the signed entitlement before any file work.
             self.edition=edition.plan_for(self.subscription)
             stage,release=self.subscription.download(manifest)
@@ -599,6 +618,7 @@ class Installer:
         if self.subscription is None:raise SubscriptionError('Official downloads are not configured.')
         self.subscription.check()
         manifest=self.subscription.release()
+        self.check_release_compatibility(manifest)
         current=self.state.get('installed_release')
         self.stage('installed' if self.existing_installation() else 'idle',
                    'Your authorised EyZEE release is already installed.' if current==manifest['version'] else
@@ -608,11 +628,21 @@ class Installer:
         apply(self)
     def has_service(self,name):
         return any(s.get('domain')=='eyzee_dashboard' and name in s.get('services',{}) for s in self.api.ha('/services'))
+    def gateway_scan(self):
+        request_id=secrets.token_hex(16)
+        self.api.service('identify_mg24',{'request_id':request_id})
+        def complete():
+            state=self.api.ha('/states/sensor.eyzee_zigbee_coordinator_discovery')
+            attrs=state.get('attributes',{})
+            if attrs.get('request_id')!=request_id or state.get('state')=='working':return False
+            if state.get('state')=='failed':raise SetupError('Gateway discovery did not finish. Check the network and try Find Again.')
+            return True
+        self.wait(complete,180)
     def discover(self):
         self.stage('finding_gateway','Looking for your Zigbee gateway. Check its power and Ethernet cable.')
-        self.api.service('identify_mg24')
+        self.gateway_scan()
         gateways=[]
-        for slot in range(1,5):
+        for slot in range(1,9):
             state=self.api.ha('/states/sensor.eyzee_zigbee_gateway_'+str(slot));a=state.get('attributes',{})
             if a.get('can_setup'):
                 gateways.append({'slot':slot,'mac':a.get('mac_address'),'address':a.get('ip_address'),'name':'EyZEE Zigbee Gateway'})
@@ -624,8 +654,8 @@ class Installer:
         if not candidate:raise SetupError('The gateway list changed. Find your gateway again.')
         self.stage('connecting_gateway','Connecting your Zigbee gateway.')
         # Re-discover and pin the user's selection to MAC, not a stale slot.
-        self.api.service('identify_mg24');found=None
-        for index in range(1,5):
+        self.gateway_scan();found=None
+        for index in range(1,9):
             a=self.api.ha('/states/sensor.eyzee_zigbee_gateway_'+str(index)).get('attributes',{})
             if a.get('mac_address')==mac and a.get('can_setup'):found=index;break
         if not found:raise SetupError('The selected gateway is no longer ready. Check its connection and find it again.')
@@ -635,7 +665,7 @@ class Installer:
         self.api.service('setup_zigbee_coordinator',{'slot':found})
         def connected():
             s=self.api.ha('/states/sensor.eyzee_zigbee_coordinator_setup')
-            if s['state']=='failed':raise SetupError('The gateway did not connect. Its previous settings were restored; please retry.')
+            if s['state'] in ('failed','blocked'):raise SetupError('The gateway could not be verified. Check its status before retrying setup.')
             return s.get('attributes',{}).get('ready') and s['state']=='ready'
         self.wait(connected,240);self.verify_ready()
     def verify_ready(self):

@@ -115,6 +115,8 @@ def apply(installer):
         raise SubscriptionError("Prepare your home before applying updates.")
     installer.stage("checking_update", "Checking your official EyZEE update access.")
     manifest = client.release()
+    installer.check_release_compatibility(manifest)
+    installer.prepare_setup_ingress()
     plan = edition.plan_for(client)
     configuration_migration = _configuration_edition_migration(installer, plan)
     if installer.state.get("installed_release") == manifest["version"] and configuration_migration is None:
@@ -139,7 +141,7 @@ def apply(installer):
             if source != expected_source:
                 raise SubscriptionError("The release file mapping could not be verified.")
             signed_sources[relative] = (stage / "payload" / source).read_bytes()
-            rendered[relative] = edition.render(signed_sources[relative], plan)
+            rendered[relative] = installer.render_release(relative,signed_sources[relative],plan)
             target = installer.config / relative
             if relative.startswith('zigbee2mqtt/external_converters/') and (not target.exists() or target.read_bytes() != rendered[relative]):
                 changed_converters.add(Path(relative).name)

@@ -103,6 +103,7 @@ class SubscriptionClient:
 
     def summary(self):
         return {"configured": self.configured_ok(), "activated": bool(self.state.get("entitlement")),
+                "installation_id": self.state.get("installation_id"),
                 **self.state.get("entitlement", {}), "message": self.state.get("message", "Activate to receive official updates and support.")}
 
     def http(self, path, body=None, binary=False):

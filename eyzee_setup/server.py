@@ -78,7 +78,7 @@ class Handler(BaseHTTPRequestHandler):
                 APP.start(APP.discover)
             elif path=='/api/gateway':
                 slot=body.get('slot');mac=body.get('mac')
-                if type(slot)!=int or not 1<=slot<=4 or not isinstance(mac,str) or len(mac)>32:raise ValueError()
+                if type(slot)!=int or not 1<=slot<=8 or not isinstance(mac,str) or len(mac)>32:raise ValueError()
                 if APP.status().get('phase')!='choose_gateway':raise SetupError('Find your gateway before connecting.')
                 APP.start(APP.connect_gateway,slot,mac)
             elif path=='/api/hostname':
