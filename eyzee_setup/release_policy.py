@@ -1,15 +1,16 @@
 """Signed release compatibility and deterministic routing; never bypass signed releases."""
 import re
 
-CORE_RELEASE = '0.1.0-beta.16.1'
-ACCEPTANCE_RELEASE = '0.1.0-beta.16-lab.rc.2'
+CORE_RELEASE = '0.1.0-beta.16.3'
+ACCEPTANCE_RELEASE = '0.1.0-beta.16-lab.rc.3'
+PI_ACCEPTANCE_RELEASE = '0.1.0-beta.16-lab.rc.3-pi.1'
 APP_SLUG = 'eyzee_setup'
 MENU_PATH = 'eyzee/ui/living/eyzee-main-menu.yaml'
 PRODUCTION_INGRESS = '/config/app/eba672c4_eyzee_setup/ingress'
 
 
 def require_release(manifest, entitlement):
-    if manifest.get('version') not in (CORE_RELEASE, ACCEPTANCE_RELEASE, '0.1.0-beta.16-lab.rc.1'):
+    if manifest.get('version') not in (CORE_RELEASE, ACCEPTANCE_RELEASE, PI_ACCEPTANCE_RELEASE, '0.1.0-beta.16-lab.rc.1', '0.1.0-beta.16-lab.rc.2'):
         raise ValueError('The matching EyZEE Beta release is not available for this installation yet. Check for updates after EyZEE publishes it.')
 
 

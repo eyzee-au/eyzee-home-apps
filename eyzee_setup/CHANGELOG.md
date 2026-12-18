@@ -1,3 +1,7 @@
+# 0.1.0-beta.16.3
+
+Match dedicated MG24 extenders from Zigbee2MQTT model metadata to Home Assistant devices by MQTT radio IEEE. This handles Home Assistant’s generic Automatically generated definition description. Unknown devices and ordinary Router-type lights/switches stay visible. Preserve the Beta15 predecessor compatibility fix and all pairing functions. Show the configured EyZEE downlight brand/product in EyZEE discovery while retaining original manufacturer/model in source diagnostics and leaving HA/Zigbee2MQTT unchanged. Core acceptance build: 0.1.0-beta.16-lab.rc.3.
+
 # 0.1.0-beta.16.2
 
 Recognise the exact approved Beta15 Start Pairing file when applying the existing Core rc.2 update. Unknown modified files remain blocked. No Core payload, pairing function, home configuration or activation changes.
