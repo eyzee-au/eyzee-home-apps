@@ -13,6 +13,11 @@ import edition
 # source bytes changed in beta.15. This permits a genuine beta.14 installation
 # to advance while preserving the local-edit check for every other byte value.
 TRUSTED_PREDECESSOR_HASHES = {
+    # Approved Beta15 pairing fix was deployed manually on early test homes.
+    # Only these exact baseline bytes may advance without a tracked-file hash.
+    "custom_components/eyzee_dashboard/__init__.py": {
+        "4905439903d5075673fad2639ae2a6be25e81d07e316e7c6a8b857c3b662872e",
+    },
     "eyzee/ui/living/eyzee-main-menu.yaml": {
         "c30adc34f471e069bac911b24cecfeeb55527faef6b8612f8360e61d4b10500f",
     },

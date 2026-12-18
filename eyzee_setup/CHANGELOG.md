@@ -1,3 +1,7 @@
+# 0.1.0-beta.16.2
+
+Recognise the exact approved Beta15 Start Pairing file when applying the existing Core rc.2 update. Unknown modified files remain blocked. No Core payload, pairing function, home configuration or activation changes.
+
 # 0.1.0-beta.16.1
 
 Exclude the dedicated Dongle-MG24_ZBRouter model from Locate & Set Up Devices. Keep unknown devices and lights/switches that route Zigbee visible. No changes to pairing functions, radio commands or device registry. Core acceptance build: 0.1.0-beta.16-lab.rc.2.
