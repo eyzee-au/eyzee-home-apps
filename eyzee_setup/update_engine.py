@@ -129,6 +129,7 @@ def apply(installer):
         return
     stage, release = client.download(manifest)
     try:
+        installer.check_release_compatibility(manifest, release)
         # The activated entitlement plan is read from the verified release
         # response. It only selects customer-visible product wording.
         updates = release.get("update_files")

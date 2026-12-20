@@ -1,7 +1,7 @@
 """Signed release compatibility and deterministic routing; never bypass signed releases."""
 import re
 
-CORE_RELEASE = '0.1.0-beta.16.4'
+CORE_RELEASE = '0.1.0-beta.16.5'
 ACCEPTANCE_RELEASE = '0.1.0-beta.16-lab.rc.3'
 PI_ACCEPTANCE_RELEASE = '0.1.0-beta.16-lab.rc.3-pi.1'
 APP_SLUG = 'eyzee_setup'
@@ -10,8 +10,22 @@ PRODUCTION_INGRESS = '/config/app/eba672c4_eyzee_setup/ingress'
 
 
 def require_release(manifest, entitlement):
-    if manifest.get('version') not in (CORE_RELEASE, '0.1.0-beta.16.3', ACCEPTANCE_RELEASE, PI_ACCEPTANCE_RELEASE, '0.1.0-beta.16-lab.rc.1', '0.1.0-beta.16-lab.rc.2'):
-        raise ValueError('The matching EyZEE Beta release is not available for this installation yet. Check for updates after EyZEE publishes it.')
+    # Signature and entitlement were verified by SubscriptionClient.release().
+    # Compatible normal Beta16 patches do not need a new Setup allow-list entry.
+    version = manifest.get('version')
+    normal = re.fullmatch(r'0\.1\.0-beta\.16\.([1-9][0-9]*)', version or '')
+    if normal and int(normal[1]) >= 3:
+        return
+    if version not in (ACCEPTANCE_RELEASE, PI_ACCEPTANCE_RELEASE, '0.1.0-beta.16-lab.rc.1', '0.1.0-beta.16-lab.rc.2'):
+        raise ValueError('This EyZEE release needs a compatible Setup version. Please update EyZEE Setup and check again.')
+
+
+def require_package(release):
+    """Accept only the existing archive format and migration-free installer contract."""
+    if (type(release.get('format')) is not int or release['format'] != 1
+            or release.get('requires_setup') != '0.1.0-beta.15'
+            or release.get('migration') != 'none'):
+        raise ValueError('This EyZEE release needs a newer installer or a migration review.')
 
 
 

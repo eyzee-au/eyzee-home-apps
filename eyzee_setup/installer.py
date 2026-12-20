@@ -11,7 +11,7 @@ from subscription import SubscriptionError, MUTABLE_UI_PATHS
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import TaggedScalar
 
-VERSION = '0.1.0-beta.16.4'
+VERSION = '0.1.0-beta.16.5'
 MUTABLE_STATE_PATHS = frozenset({'eyzee/generated_smart_behaviours.yaml','eyzee/templates/fans.yaml'})
 Z2M_SLUG = '45df7312_zigbee2mqtt'  # Existing proven MG24 service expects this official repository.
 REPOSITORIES = ['https://github.com/zigbee2mqtt/hassio-zigbee2mqtt', 'https://github.com/hassio-addons/repository']
@@ -289,9 +289,11 @@ class Installer:
     def payload_text(self,relative):
         """Read a payload text file rendered for the activated edition."""
         return self.render_release(relative,(self.payload/relative).read_text(encoding='utf-8'),self.edition)
-    def check_release_compatibility(self,manifest):
+    def check_release_compatibility(self,manifest,release=None):
         try:
             release_policy.require_release(manifest,self.subscription.state.get('entitlement',{}))
+            if release is not None:
+                release_policy.require_package(release)
         except ValueError as error:
             raise SetupError(str(error)) from None
     def prepare_setup_ingress(self):
@@ -438,6 +440,11 @@ class Installer:
             # release() refreshes the signed entitlement before any file work.
             self.edition=edition.plan_for(self.subscription)
             stage,release=self.subscription.download(manifest)
+            try:
+                self.check_release_compatibility(manifest,release)
+            except SetupError:
+                shutil.rmtree(stage)
+                raise
             self.payload=stage/'payload'
             self.state['installed_release']=manifest['version']
             self.state['expected_converters']=[p.name for p in (self.payload/'device-support/zigbee2mqtt/external_converters').glob('*') if p.is_file()]
