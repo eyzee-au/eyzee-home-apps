@@ -1,3 +1,7 @@
+# 0.1.0-beta.16.4
+
+Add an optional existing Lighting Group selection when setting up a single light, alongside room and name. Confirm the Zigbee group addition before reporting success; retain existing members and reset the optional choice after saving. Group creation stays in Lighting Groups. Preserve pairing and subscription activation. Core release: 0.1.0-beta.16.4, published through the normal subscription release form.
+
 # 0.1.0-beta.16.3
 
 Match dedicated MG24 extenders from Zigbee2MQTT model metadata to Home Assistant devices by MQTT radio IEEE. This handles Home Assistant’s generic Automatically generated definition description. Unknown devices and ordinary Router-type lights/switches stay visible. Preserve the Beta15 predecessor compatibility fix and all pairing functions. Show the configured EyZEE downlight brand/product in EyZEE discovery while retaining original manufacturer/model in source diagnostics and leaving HA/Zigbee2MQTT unchanged. Core acceptance build: 0.1.0-beta.16-lab.rc.3.

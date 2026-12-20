@@ -4,7 +4,7 @@ Prepare EyZEE Core or Home on HAOS, using the edition and signed release authori
 
 1. Install or update EyZEE Setup (Beta), start it and open through a Home Assistant administrator session.
 2. Activate a new installation with its own code. Existing activated installations retain their identity.
-3. The signed Core release must be 0.1.0-beta.16.3, or the explicitly assigned acceptance build 0.1.0-beta.16-lab.rc.3. If it has not been published or assigned, setup pauses before home changes.
+3. Publish the normal signed Core 0.1.0-beta.16.4 release through the normal subscription admin release form. Eligible active paid and Founding Beta subscribers can use that ordinary release. Previous 16.3 and previously authorised lab assignments remain supported during transition.
 4. On a fresh home, choose whether to use eyzee-core.local. Untick this option when another system already uses that hostname.
 5. Prepare My Home; keep the page open through the Home Assistant restart. Select the intended, idle coordinator. Eight discovery slots are supported.
 6. Existing homes use Updates & Support, Check for Updates and the explicit apply action. Existing rooms, devices, networks and coordinator bindings are preserved.
