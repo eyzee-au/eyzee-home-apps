@@ -1,3 +1,7 @@
+# 0.1.0-beta.16.7
+
+Recognise the signed 16.7 lab RC1 for an assigned, active Founding Beta installation. Keep normal release compatibility, signature validation and home file protections unchanged.
+
 # 0.1.0-beta.16.5
 
 Fix adding the first light to a group already created in Lighting Groups. Prepare the empty group automatically, let Zigbee2MQTT allocate a free ID, confirm membership, and preserve the prepared group for safe retries. Existing members and other lights in the room are not changed. Previously prepared group setup continues to work.
