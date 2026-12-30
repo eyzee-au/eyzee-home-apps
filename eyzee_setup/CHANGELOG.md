@@ -1,3 +1,7 @@
+# 0.1.0-beta.16.7.2
+
+Recognise signed Core 16.7 lab RC2 for an active Founding Beta installation. Signature, entitlement and rollback protections are unchanged. Core RC2 separates Smart Behaviours screens, improves focused/hover form contrast, corrects the Mud Room icon and clarifies room controls.
+
 # 0.1.0-beta.16.7
 
 Recognise the signed 16.7 lab RC1 for an assigned, active Founding Beta installation. Keep normal release compatibility, signature validation and home file protections unchanged.

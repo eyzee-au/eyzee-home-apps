@@ -17,7 +17,7 @@ def require_release(manifest, entitlement):
     if normal and int(normal[1]) >= 3:
         return
     # The subscription service limits this signed trial to the assigned installation.
-    if version == '0.1.0-beta.16.7-lab.rc.1' and entitlement.get("active") is True and entitlement.get("kind") == "beta":
+    if version in ('0.1.0-beta.16.7-lab.rc.1', '0.1.0-beta.16.7-lab.rc.2') and entitlement.get("active") is True and entitlement.get("kind") == "beta":
         return
     if version not in (ACCEPTANCE_RELEASE, PI_ACCEPTANCE_RELEASE, '0.1.0-beta.16-lab.rc.1', '0.1.0-beta.16-lab.rc.2'):
         raise ValueError('This EyZEE release needs a compatible Setup version. Please update EyZEE Setup and check again.')
