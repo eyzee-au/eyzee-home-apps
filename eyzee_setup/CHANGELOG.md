@@ -1,3 +1,7 @@
+# 0.1.2
+
+Recognise signed Core 16.7 lab RC3 for its active Founding Beta installation. Core RC3 automatically confirms lighting group changes, adds manual resync recovery and validates device room assignments. Signature, entitlement, local edit and rollback safeguards unchanged.
+
 # 0.1.1
 
 Use standard numeric Setup versioning because Home Assistant Core on the N150 incorrectly treated the extended beta suffix as not newer. EyZEE Setup remains Beta; the Core RC2 release ID and all compatibility/signature checks are unchanged.
