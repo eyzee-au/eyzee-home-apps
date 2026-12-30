@@ -1,4 +1,6 @@
-# 0.1.0-beta.16.7.2
+# 0.1.1
+
+Use standard numeric Setup versioning because Home Assistant Core on the N150 incorrectly treated the extended beta suffix as not newer. EyZEE Setup remains Beta; the Core RC2 release ID and all compatibility/signature checks are unchanged.
 
 Recognise signed Core 16.7 lab RC2 for an active Founding Beta installation. Signature, entitlement and rollback protections are unchanged. Core RC2 separates Smart Behaviours screens, improves focused/hover form contrast, corrects the Mud Room icon and clarifies room controls.
 
